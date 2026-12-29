@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "antirat-shield",
+  "version": "${version}",
+  "name": "AntiRat Shield",
+  "description": "Hardening mod for Fabric 1.21.11: blocks unauthorized session token reads and silent /pay commands, scans mods for unblockable RAT/token-stealer signatures, and shows clickable Microsoft Security reset links in-game.",
+  "authors": [
+    "You"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.antirat.shield.AntiRatShieldClient"
+    ]
+  },
+  "mixins": [
+    "antirat.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "1.21.11",
+    "java": ">=21"
+  }
+}
