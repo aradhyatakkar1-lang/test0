@@ -57,7 +57,7 @@ public class UserMixin {
         );
 
         for (String className : frames) {
-            if (className.equals("net.minecraft.client.User")
+            if (className.equals(User.class.getName())
                     || className.startsWith("com.antirat.shield.")
                     || className.startsWith("java.")
                     || className.startsWith("jdk.")

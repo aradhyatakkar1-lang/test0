@@ -1,12 +1,17 @@
 package com.antirat.shield;
 
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.network.Connection;
+
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
 public final class CommandGuard {
 
-    private static final StackWalker WALKER = StackWalker.getInstance();
+    private static final StackWalker WALKER = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE);
 
     private static final Set<String> SINGLE_COMMANDS = Set.of(
             "pay", "epay", "payall", "payconfirm", "payaccept",
@@ -50,25 +55,26 @@ public final class CommandGuard {
     }
 
     public static String findUnauthorizedCommandCaller() {
-        List<String> frames = WALKER.walk(stream ->
-                stream.map(StackWalker.StackFrame::getClassName)
+        List<Class<?>> frames = WALKER.walk(stream ->
+                stream.<Class<?>>map(StackWalker.StackFrame::getDeclaringClass)
                         .limit(24)
                         .toList()
         );
 
-        for (String className : frames) {
+        for (Class<?> frame : frames) {
+            String className = frame.getName();
             if (className.startsWith("com.antirat.shield.")
                     || className.startsWith("java.")
                     || className.startsWith("jdk.")
                     || className.startsWith("org.spongepowered.")
                     || className.startsWith("net.fabricmc.loader.")
-                    || className.equals("net.minecraft.network.Connection")
-                    || className.equals("net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl")
-                    || className.equals("net.minecraft.client.multiplayer.ClientPacketListener")) {
+                    || frame == Connection.class
+                    || frame == ClientCommonPacketListenerImpl.class
+                    || frame == ClientPacketListener.class) {
                 continue;
             }
 
-            if (className.startsWith("net.minecraft.client.gui.screens.")) {
+            if (className.startsWith("net.minecraft.") && Screen.class.isAssignableFrom(frame)) {
                 return null;
             }
 
